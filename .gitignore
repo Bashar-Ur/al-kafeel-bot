@@ -20,6 +20,7 @@ htmlcov/
 *.sqlite
 *.sqlite3
 data/chroma/
+backend/storage/
 backend/al_kafeel.db
 
 # Frontend

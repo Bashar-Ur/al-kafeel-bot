@@ -5,7 +5,7 @@ from __future__ import annotations
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import Field, field_validator
+from pydantic import AliasChoices, Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_ROOT = Path(__file__).resolve().parents[2]
@@ -84,8 +84,15 @@ class Settings(BaseSettings):
     llm_base_url: str = "https://api.openai.com/v1"
     llm_model: str = "gpt-4o-mini"
 
-    embedding_model_name: str = (
-        "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+    embedding_model: str = Field(
+        default="intfloat/multilingual-e5-small",
+        validation_alias=AliasChoices("EMBEDDING_MODEL", "EMBEDDING_MODEL_NAME"),
+        description="Sentence-transformers embedding model name or path.",
+    )
+    index_storage_path: str = Field(
+        default="backend/storage/index",
+        validation_alias=AliasChoices("INDEX_STORAGE_PATH", "INDEX_PATH"),
+        description="Path to serialized hybrid index files.",
     )
     vector_store_path: str = "data/chroma"
     similarity_threshold: float = 0.35
@@ -125,6 +132,15 @@ class Settings(BaseSettings):
     def vector_store_dir(self) -> Path:
         """Absolute directory for the local vector index."""
         return resolve_repo_path(self.vector_store_path)
+
+    def index_storage_dir(self) -> Path:
+        """Absolute directory for the hybrid index storage."""
+        return resolve_repo_path(self.index_storage_path)
+
+    @property
+    def embedding_model_name(self) -> str:
+        """Backwards compatibility alias for embedding_model."""
+        return self.embedding_model
 
 
 @lru_cache

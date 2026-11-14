@@ -1,1 +1,8 @@
-"""Retrieval over the FAQ knowledge base. Implemented in a later phase."""
+"""Retrieval-Augmented Generation (RAG) services."""
+
+from app.services.rag.hybrid_index import HybridIndex, SearchHit
+
+__all__ = [
+    "HybridIndex",
+    "SearchHit",
+]
