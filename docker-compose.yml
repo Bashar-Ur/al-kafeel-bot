@@ -1,0 +1,22 @@
+# Optional PostgreSQL. Day-to-day development uses SQLite via DATABASE_URL.
+# To use this database, start it and set:
+#   DATABASE_URL=postgresql+psycopg://alkafeel:alkafeel@localhost:5432/alkafeel
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: alkafeel
+      POSTGRES_PASSWORD: alkafeel
+      POSTGRES_DB: alkafeel
+    ports:
+      - "5432:5432"
+    volumes:
+      - alkafeel_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U alkafeel -d alkafeel"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  alkafeel_pg:
