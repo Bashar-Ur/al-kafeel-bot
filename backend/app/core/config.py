@@ -95,7 +95,7 @@ class Settings(BaseSettings):
         description="Path to serialized hybrid index files.",
     )
     vector_store_path: str = "data/chroma"
-    similarity_threshold: float = 0.35
+    similarity_threshold: float = 0.70
     top_k: int = 5
 
     cors_origins: str = Field(

@@ -10,9 +10,20 @@ import shutil
 from pathlib import Path
 from typing import Any, TypedDict
 
+# Silence HuggingFace Hub warnings and progress bars in code (before importing HF libraries)
+os.environ.setdefault("HF_HUB_DISABLE_PROGRESS_BARS", "1")
+os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
+os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")
+os.environ.setdefault("HF_HUB_DISABLE_IMPLICIT_TOKEN", "1")
+os.environ.setdefault("TRANSFORMERS_VERBOSITY", "error")
+os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
+
 import numpy as np
 from rank_bm25 import BM25Okapi
 from sentence_transformers import SentenceTransformer
+
+for _noisy_logger in ("huggingface_hub", "sentence_transformers", "transformers", "urllib3"):
+    logging.getLogger(_noisy_logger).setLevel(logging.ERROR)
 
 from app.core.config import settings
 from app.services.arabic_nlp.normalizer import normalize_text
@@ -51,7 +62,10 @@ class HybridIndex:
         """Lazily initialize the sentence-transformers encoder."""
         if self._encoder is None:
             logger.info("Loading embedding model: %s", self.model_name)
-            self._encoder = SentenceTransformer(self.model_name)
+            try:
+                self._encoder = SentenceTransformer(self.model_name, local_files_only=True)
+            except Exception:
+                self._encoder = SentenceTransformer(self.model_name)
         return self._encoder
 
     def _prepare_text_for_embedding(self, text: str) -> str:
@@ -186,11 +200,12 @@ class HybridIndex:
                 shutil.rmtree(temp_dir, ignore_errors=True)
             raise
 
-    def load(self, directory: str | Path) -> None:
+    def load(self, directory: str | Path, warm_encoder: bool = True) -> None:
         """Load the index files from the specified directory.
 
         Args:
             directory: Directory containing saved index files.
+            warm_encoder: If True, also initialize the embedding model immediately.
         """
         source_dir = Path(directory).resolve()
         if not source_dir.is_dir():
@@ -224,6 +239,10 @@ class HybridIndex:
                 meta = json.load(f)
                 if meta.get("embedding_model"):
                     self.model_name = meta["embedding_model"]
+
+        # 5. Warm up the embedding encoder at load time so first query has zero model-load delay
+        if warm_encoder:
+            self._get_encoder()
 
         logger.info(
             "Loaded hybrid index from %s (%d documents, embedding dim %d)",

@@ -38,6 +38,11 @@ logger = logging.getLogger("ingest")
 # Regex to strip auto-generated suffixes like "(استفسار إضافي 99)" while preserving punctuation
 _SUFFIX_PATTERN = re.compile(r"\s*\([^\)]*استفسار[^\)]*\)\s*([؟\?]?)")
 
+# Regex to strip the synthetic boilerplate sentence appended to the 280 "(استفسار إضافي N)" rows
+_ANSWER_SUFFIX_PATTERN = re.compile(
+    r"\s*إذا كانت لديك حالة محددة،\s*اذكرها للجهة المختصة دون مشاركة كلمة المرور أو معلومات حساسة\.?\s*$"
+)
+
 
 def strip_question_suffix(question: str) -> tuple[str, bool]:
     """Strip auto-generated suffixes such as '(استفسار إضافي 12)' from questions.
@@ -47,6 +52,12 @@ def strip_question_suffix(question: str) -> tuple[str, bool]:
     """
     cleaned, count = _SUFFIX_PATTERN.subn(r"\1", question)
     return cleaned.strip(), (count > 0)
+
+
+def strip_answer_suffix(answer: str) -> str:
+    """Strip auto-generated boilerplate suffix from synthetic duplicate answers."""
+    cleaned = _ANSWER_SUFFIX_PATTERN.sub("", answer)
+    return cleaned.strip()
 
 
 def ingest_faqs(
@@ -120,6 +131,9 @@ def ingest_faqs(
         clean_question, was_stripped = strip_question_suffix(raw_question)
         if was_stripped:
             stripped_count += 1
+            clean_answer = strip_answer_suffix(raw_answer)
+        else:
+            clean_answer = raw_answer
 
         norm_question = normalize_text(clean_question, dialect=False)
 
@@ -129,7 +143,7 @@ def ingest_faqs(
             "question": clean_question,
             "raw_question": raw_question,
             "normalized_question": norm_question,
-            "answer": raw_answer,
+            "answer": clean_answer,
             "status": content_status,
         })
 
@@ -196,7 +210,7 @@ def ingest_faqs(
     logger.info("Building hybrid index with %d documents...", len(deduped_documents))
     model = embedding_model or settings.embedding_model
     index = HybridIndex(embedding_model=model)
-    index.build(deduped_documents, batch_size=64, show_progress=True)
+    index.build(deduped_documents, batch_size=64, show_progress=False)
 
     # Save to disk atomically
     logger.info("Saving hybrid index to %s...", output_dir)

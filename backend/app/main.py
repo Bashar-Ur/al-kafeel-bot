@@ -20,8 +20,16 @@ logger = logging.getLogger("al_kafeel")
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    """Log process start and stop."""
+    """Log process start/stop and warm up the RAG index and embedding model."""
     logger.info("starting %s version=%s", settings.app_name, __version__)
+    if settings.environment.lower() != "test":
+        try:
+            from app.services.rag import warm_up
+
+            warm_up()
+            logger.info("RAG index and embedding model warmed up at startup")
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("RAG startup warm-up skipped: %s", exc)
     yield
     logger.info("stopping %s", settings.app_name)
 
