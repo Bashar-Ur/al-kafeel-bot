@@ -1,0 +1,29 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family:
+      'IBM Plex Sans Arabic',
+      Cairo,
+      system-ui,
+      -apple-system,
+      Segoe UI,
+      Tahoma,
+      sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    @apply m-0 bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100;
+  }
+}
+
+.prose p:first-child {
+  margin-top: 0;
+}
+
+.prose p:last-child {
+  margin-bottom: 0;
+}
