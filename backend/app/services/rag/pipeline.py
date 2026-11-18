@@ -79,17 +79,14 @@ _INJECTION_RE = re.compile(
     re.IGNORECASE | re.VERBOSE,
 )
 
-# Patterns indicating the LLM refused an out-of-scope query or declared info not found
+# Patterns indicating the LLM refused an out-of-scope query
 _LLM_REFUSAL_OR_NOT_FOUND_RE = re.compile(
     r"""
     (
-        غير\s+متوفر[ةه]\s+(?:حالياً\s+)?في\s+قاعد[ةه]\s+البيانات |
-        لا\s+تتوفر\s+(?:حالياً\s+)?في\s+قاعد[ةه]\s+البيانات |
-        لم\s+أجد\s+معلومات\s+كافي[ةه] |
+        لم\s+أجد\s+معلومات\s+كافي[ةه]\s+حول\s+هذا\s+الاستفسار |
         أنا\s+مخصص\s+فقط\s+للمساعد[ةه]\s+في\s+شؤون\s+الطلب[ةه] |
         خارج\s+نطاق\s+عملي |
         i\s+couldn't\s+find\s+specific\s+information |
-        not\s+available\s+in\s+(?:our|the)\s+knowledge\s+base |
         only\s+designed\s+to\s+assist\s+with\s+student\s+affairs
     )
     """,
@@ -105,11 +102,20 @@ _SYNTHETIC_ANSWER_SUFFIX_RE = re.compile(
 _GENERIC_QUERY_STEMS: frozenset[str] = frozenset({
     "جامع", "كفيل", "استفسر", "اجراء", "اراجع", "بشان", "يمكنن", "طلب",
     "اريد", "اعرف", "ممكن", "استطيع", "افعل", "تفعل", "يوجد", "حول",
-    "طالب", "طلبه", "طالبات", "شسوي", "اسوي", "احصل", "اخذ", "اقدم",
-    "تقديم", "قسم", "كلي", "سوال", "استفسار", "معلوم", "تفاصيل",
+    "طالب", "طلبه", "طالبات", "شسوي", "اسوي", "احصل", "حصول", "اخذ", "اقدم",
+    "تقديم", "لتقديم", "قسم", "كلي", "سوال", "استفسار", "معلوم", "تفاصيل",
+    "سنو", "سنه", "سنة", "فصل", "دراسي", "دراسيه", "عام",
 })
 
-# Dialect/colloquial academic synonym replacements for retrieval
+# Phrase-level Arabic term expansion for fee-related queries
+_FEE_PHRASE_MAP: dict[str, str] = {
+    "قسط سنوي": "الأجور الدراسية تقسيط الأجور الرسوم والحسابات",
+    "القسط السنوي": "الأجور الدراسية تقسيط الأجور الرسوم والحسابات",
+    "اقساط سنويه": "الأجور الدراسية تقسيط الأجور الرسوم والحسابات",
+    "الأقساط السنوية": "الأجور الدراسية تقسيط الأجور الرسوم والحسابات",
+}
+
+# Dialect/colloquial academic & fee synonym replacements for retrieval
 _COLLOQUIAL_ACADEMIC_MAP: dict[str, str] = {
     "الاوراق": "المستمسكات",
     "اوراق": "المستمسكات",
@@ -119,6 +125,31 @@ _COLLOQUIAL_ACADEMIC_MAP: dict[str, str] = {
     "باسورد": "كلمة المرور",
     "الباسورد": "كلمة المرور",
     "رمز": "كلمة المرور",
+    # Fee-related Arabic term expansion -> "الرسوم والحسابات" FAQ terminology
+    "قسط": "الأجور الدراسية تقسيط الأجور الرسوم والحسابات",
+    "القسط": "الأجور الدراسية تقسيط الأجور الرسوم والحسابات",
+    "اقساط": "الأجور الدراسية تقسيط الأجور الرسوم والحسابات",
+    "أقساط": "الأجور الدراسية تقسيط الأجور الرسوم والحسابات",
+    "الاقساط": "الأجور الدراسية تقسيط الأجور الرسوم والحسابات",
+    "الأقساط": "الأجور الدراسية تقسيط الأجور الرسوم والحسابات",
+    "اقسط": "تقسيط الأجور الدراسية الرسوم والحسابات",
+    "أقسط": "تقسيط الأجور الدراسية الرسوم والحسابات",
+    "رسوم": "الأجور الدراسية الرسوم والحسابات",
+    "الرسوم": "الأجور الدراسية الرسوم والحسابات",
+    "اجور": "الأجور الدراسية الرسوم والحسابات",
+    "أجور": "الأجور الدراسية الرسوم والحسابات",
+    "الاجور": "الأجور الدراسية الرسوم والحسابات",
+    "الأجور": "الأجور الدراسية الرسوم والحسابات",
+    "مصاريف": "الأجور الدراسية الرسوم والحسابات تقسيط الأجور",
+    "المصاريف": "الأجور الدراسية الرسوم والحسابات تقسيط الأجور",
+    "دفع": "طريقة الدفع الأجور الدراسية الرسوم والحسابات",
+    "الدفع": "طريقة الدفع الأجور الدراسية الرسوم والحسابات",
+    "ادفع": "طريقة الدفع الأجور الدراسية الرسوم والحسابات",
+    "أدفع": "طريقة الدفع الأجور الدراسية الرسوم والحسابات",
+    "تسديد": "طريقة الدفع الأجور الدراسية تقسيط الأجور الرسوم والحسابات",
+    "التسديد": "طريقة الدفع الأجور الدراسية تقسيط الأجور الرسوم والحسابات",
+    "اسدد": "طريقة الدفع الأجور الدراسية تقسيط الأجور الرسوم والحسابات",
+    "أسدد": "طريقة الدفع الأجور الدراسية تقسيط الأجور الرسوم والحسابات",
 }
 
 # English-to-Arabic academic domain keyword mapping for cross-lingual retrieval
@@ -269,8 +300,13 @@ def prepare_retrieval_query(query: str) -> str:
             return normalize_text(" ".join(mapped_ar) + " في جامعة الكفيل", dialect=True)
         return normalize_text(query, dialect=False) or query
 
-    # Map colloquial student synonyms (e.g. الاوراق -> المستمسكات) before normalization
-    words = query.split()
+    # Map multi-word fee phrases first, then single-word colloquial/fee synonyms
+    expanded_query = query
+    for phrase, replacement in _FEE_PHRASE_MAP.items():
+        if phrase in expanded_query:
+            expanded_query = expanded_query.replace(phrase, replacement)
+
+    words = expanded_query.split()
     replaced_words = [_COLLOQUIAL_ACADEMIC_MAP.get(w.strip("؟?!.,،"), w) for w in words]
     norm = normalize_text(" ".join(replaced_words), dialect=True)
     return norm or query
@@ -291,8 +327,7 @@ def compute_keyword_overlap(query: str, hit: SearchHit) -> float:
     if not content_tokens:
         content_tokens = q_tokens
 
-    # Match against the FAQ question and category (not the generic category-wide answer template)
-    doc_tokens = set(tokenize(f"{hit['question']} {hit['category']}"))
+    doc_tokens = set(tokenize(f"{hit['question']} {hit['answer']} {hit['category']}"))
     matched = sum(1 for t in content_tokens if t in doc_tokens)
     return matched / len(content_tokens)
 
@@ -635,7 +670,9 @@ def answer_stream(
             f"{context_block}\n\n"
             f"سؤال الطالب: {stripped}\n"
             "تعليمات: أجب باللغة العربية الفصحى بالاقتصار فقط على إعادة صياغة أو تلخيص الإجابة المعتمدة "
-            "في <السياق المعرفي> دون إضافة أي تحذيرات أو نصائح أو تفاصيل من خارج النص."
+            "في <السياق المعرفي>. إذا كانت الإجابة المعتمدة إحالة عامة بخصوص الأجور أو الأقساط أو المواعيد، "
+            "اذكر صراحةً أن المبالغ والتواريخ الدقيقة غير متوفرة في قاعدة البيانات المعرفية وانقل الإحالة "
+            "لمراجعة قسم الحسابات أو شؤون الطلبة دون ذكر أي أرقام أو مبالغ من خارج النص."
         )
 
     messages.append(ChatMessage(role="user", content=user_content))

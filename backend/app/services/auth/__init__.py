@@ -9,6 +9,7 @@ from app.services.auth.security import (
     decode_token,
     hash_password,
     login_rate_limiter,
+    register_rate_limiter,
     verify_password,
 )
 from app.services.auth.service import (
@@ -22,6 +23,7 @@ from app.services.auth.service import (
 __all__ = [
     "LoginRateLimiter",
     "login_rate_limiter",
+    "register_rate_limiter",
     "hash_password",
     "verify_password",
     "create_access_token",

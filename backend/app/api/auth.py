@@ -27,9 +27,10 @@ router = APIRouter(prefix="/auth", tags=["auth"])
     status_code=status.HTTP_201_CREATED,
     summary="Register a new student account",
 )
-def register(payload: RegisterRequest, db: DBSessionDep) -> TokenResponse:
+def register(payload: RegisterRequest, request: Request, db: DBSessionDep) -> TokenResponse:
     """Create a new student account with a bcrypt-hashed password and return JWT tokens."""
-    return register_user(db, payload)
+    client_ip = request.client.host if request.client else "unknown"
+    return register_user(db, payload, client_ip=client_ip)
 
 
 @router.post(

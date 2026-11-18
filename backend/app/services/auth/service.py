@@ -23,6 +23,7 @@ from app.services.auth.security import (
     decode_token,
     hash_password,
     login_rate_limiter,
+    register_rate_limiter,
     verify_password,
 )
 
@@ -56,8 +57,16 @@ def _issue_tokens_for_user(user: User) -> TokenResponse:
     )
 
 
-def register_user(db: Session, payload: RegisterRequest) -> TokenResponse:
-    """Register a new student account and return initial JWT tokens."""
+def register_user(
+    db: Session,
+    payload: RegisterRequest,
+    client_ip: str = "unknown",
+) -> TokenResponse:
+    """Register a new student account with IP rate limiting and return initial JWT tokens."""
+    rate_key = f"register:{client_ip}"
+    register_rate_limiter.check(rate_key)
+    register_rate_limiter.record_Attempt(rate_key)
+
     existing = get_user_by_identifier(db, payload.email)
     if existing is not None:
         raise HTTPException(

@@ -163,3 +163,4 @@ class LoginRateLimiter:
 
 
 login_rate_limiter = LoginRateLimiter(max_attempts=5, window_seconds=60.0)
+register_rate_limiter = LoginRateLimiter(max_attempts=5, window_seconds=60.0)

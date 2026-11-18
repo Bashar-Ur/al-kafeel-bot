@@ -13,27 +13,6 @@ import { translate } from '../i18n/useT';
 import { useAuthStore } from './authStore';
 import { toast } from './toastStore';
 
-const GUEST_STORAGE_KEY = 'kafeel-guest-messages';
-
-function loadGuestMessages(): UIMessage[] {
-  try {
-    const raw = sessionStorage.getItem(GUEST_STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw) as UIMessage[];
-    return Array.isArray(parsed) ? parsed.map((m) => ({ ...m, streaming: false })) : [];
-  } catch {
-    return [];
-  }
-}
-
-function saveGuestMessages(messages: UIMessage[]): void {
-  try {
-    sessionStorage.setItem(GUEST_STORAGE_KEY, JSON.stringify(messages));
-  } catch {
-    // Ignore storage quota errors
-  }
-}
-
 interface ChatState {
   conversations: ConversationSummary[];
   activeConversationId: number | null;
@@ -63,7 +42,7 @@ export const useChatStore = create<ChatState>()((set, get) => ({
   conversations: [],
   activeConversationId: null,
   messages: [],
-  guestMessages: loadGuestMessages(),
+  guestMessages: [],
   loadingConversations: false,
   loadingMessages: false,
   isStreaming: false,
@@ -105,7 +84,6 @@ export const useChatStore = create<ChatState>()((set, get) => ({
     get().stopStreaming();
     const mode = useAuthStore.getState().mode;
     if (mode === 'guest') {
-      saveGuestMessages([]);
       set({ guestMessages: [], activeConversationId: null });
     } else {
       set({ messages: [], activeConversationId: null });
@@ -169,7 +147,6 @@ export const useChatStore = create<ChatState>()((set, get) => ({
     const controller = new AbortController();
 
     if (isGuest) {
-      saveGuestMessages(nextMessages);
       set({
         guestMessages: nextMessages,
         isStreaming: true,
@@ -186,7 +163,6 @@ export const useChatStore = create<ChatState>()((set, get) => ({
     const updateList = (updater: (list: UIMessage[]) => UIMessage[]) => {
       if (isGuest) {
         const updated = updater(get().guestMessages);
-        saveGuestMessages(updated);
         set({ guestMessages: updated });
       } else {
         set({ messages: updater(get().messages) });
@@ -310,7 +286,6 @@ export const useChatStore = create<ChatState>()((set, get) => ({
     if (isGuest) {
       // For guest mode, remove the last user message too because sendMessage will re-append it
       const withoutLastUser = current.slice(0, -1);
-      saveGuestMessages(withoutLastUser);
       set({ guestMessages: withoutLastUser });
       await get().sendMessage(lastUser.content);
     } else {

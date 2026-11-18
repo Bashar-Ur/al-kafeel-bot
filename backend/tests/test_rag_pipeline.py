@@ -194,9 +194,9 @@ class TestEmptySourcesWithMockProvider:
         """Below-threshold retrieval must return empty sources without hallucinating."""
         low_hit = _make_hit(
             id_="FAQ-0122",
-            category="الرسوم والحسابات",
-            question="أين أراجع بشأن تقسيط الأجور في جامعة الكفيل؟",
-            dense_score=0.84,
+            category="القبول والتسجيل",
+            question="ما إجراءات شروط القبول في جامعة الكفيل؟",
+            dense_score=0.78,
             bm25_score=0.0,
             rrf_score=0.016,
         )
@@ -208,13 +208,60 @@ class TestEmptySourcesWithMockProvider:
             patch("app.services.rag.pipeline._get_index", return_value=mock_index),
             patch("app.services.rag.pipeline.get_llm_provider", return_value=mock_provider),
         ):
-            tokens, sources = _collect(answer_stream("شكد القسط السنوي؟", []))
+            tokens, sources = _collect(answer_stream("ما هي شروط الهجرة إلى كندا؟", []))
 
         full_text = "".join(tokens)
         assert "شؤون الطلبة" in full_text or "مراجعة" in full_text
         assert sources is not None
         assert sources.sources == []
         assert mock_provider.call_count == 0
+
+    def test_fee_question_returns_generic_referral_with_fee_source_and_no_digits(self):
+        """'شكد القسط السنوي؟' expands to fee terms, returns generic fee referral,
+        includes the fee FAQ as source, and contains no digits or invented amounts."""
+        fee_hit = _make_hit(
+            id_="FAQ-0122",
+            category="الرسوم والحسابات",
+            question="ما إجراءات الأجور الدراسية في جامعة الكفيل؟",
+            answer=(
+                "تختلف الأجور والإجراءات بحسب الكلية والقسم ونوع الدراسة والسنة. "
+                "اعتمد جدول الرسوم الرسمي، وراجع الحسابات بشأن الدفع أو التخفيض أو التسوية، "
+                "واحتفظ بوصل العملية."
+            ),
+            dense_score=0.92,
+            bm25_score=11.8,
+            rrf_score=0.032,
+        )
+        mock_index = MagicMock()
+        mock_index.search.return_value = [fee_hit]
+        mock_provider = MockProvider(
+            [
+                "المبالغ والمواعيد الدقيقة غير متوفرة في قاعدة البيانات المعرفية؛ ",
+                "حيث تختلف الأجور والإجراءات بحسب الكلية والقسم ونوع الدراسة والسنة. ",
+                "يُرجى مراجعة قسم الحسابات أو شؤون الطلبة واعتماد جدول الرسوم الرسمي.",
+            ]
+        )
+
+        with (
+            patch("app.services.rag.pipeline._get_index", return_value=mock_index),
+            patch("app.services.rag.pipeline.get_llm_provider", return_value=mock_provider),
+        ):
+            tokens, sources = _collect(answer_stream("شكد القسط السنوي؟", []))
+
+        # Verify query expansion included fee terminology
+        searched_query = mock_index.search.call_args[0][0]
+        assert "الاجور" in searched_query and "الرسوم" in searched_query
+
+        full_text = "".join(tokens)
+        assert "غير متوفرة" in full_text
+        assert "الحسابات" in full_text
+        # Must contain zero ASCII or Arabic-Indic digits / amounts
+        assert not any(ch.isdigit() for ch in full_text)
+
+        assert sources is not None
+        assert len(sources.sources) == 1
+        assert sources.sources[0].id == "FAQ-0122"
+        assert sources.sources[0].category == "الرسوم والحسابات"
 
     def test_off_topic_returns_empty_sources_with_mock_provider(self):
         """Off-topic sports/cooking query must be rejected with empty sources."""

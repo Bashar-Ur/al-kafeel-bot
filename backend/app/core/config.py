@@ -143,15 +143,18 @@ class Settings(BaseSettings):
         return self.embedding_model
 
 
+_DEV_ENVIRONMENTS = {"development", "dev", "local", "test", "testing"}
+
+
 @lru_cache
 def get_settings() -> Settings:
     """Return the process-wide settings object."""
     settings = Settings()
-    if settings.environment.lower() == "production" and settings.jwt_secret in {
+    if settings.environment.strip().lower() not in _DEV_ENVIRONMENTS and settings.jwt_secret.strip() in {
         "",
         "change-me",
     }:
-        raise RuntimeError("JWT_SECRET must be set to a unique value in production")
+        raise RuntimeError("JWT_SECRET must be set to a unique value outside development mode")
     return settings
 
 

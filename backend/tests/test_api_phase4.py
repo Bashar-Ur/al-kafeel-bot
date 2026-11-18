@@ -10,10 +10,11 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 
+from app.core.config import get_settings, settings
 from app.db.session import SessionLocal
 from app.main import app
 from app.models import Conversation, Feedback, Message, User
-from app.services.auth import login_rate_limiter
+from app.services.auth import login_rate_limiter, register_rate_limiter
 from app.services.rag.pipeline import AnswerSources, SourceItem
 
 client = TestClient(app)
@@ -80,12 +81,14 @@ def _fake_answer_stream(question: str, history: list[dict], k: int | None = None
 
 @pytest.fixture(autouse=True)
 def _reset_state():
-    """Ensure each test starts with a clean database and fresh rate limiter."""
+    """Ensure each test starts with a clean database and fresh rate limiters."""
     _clear_db()
     login_rate_limiter.reset()
+    register_rate_limiter.reset()
     yield
     _clear_db()
     login_rate_limiter.reset()
+    register_rate_limiter.reset()
 
 
 class TestGuestChatZeroDBRows:
@@ -217,6 +220,92 @@ class TestAuthFlowAndRateLimiting:
             json={"email": "ratelimit@alkafeel.edu.iq", "password": "CorrectPassword123"},
         )
         assert blocked.status_code == 429
+
+    def test_registration_rate_limiting(self) -> None:
+        """Repeated registrations from the same IP are rate-limited with 429."""
+        for i in range(5):
+            r = client.post(
+                "/api/auth/register",
+                json={
+                    "full_name": f"طالب {i}",
+                    "email": f"student{i}@alkafeel.edu.iq",
+                    "password": "StrongPassword123!",
+                },
+            )
+            assert r.status_code == 201
+
+        blocked = client.post(
+            "/api/auth/register",
+            json={
+                "full_name": "طالب سادس",
+                "email": "student6@alkafeel.edu.iq",
+                "password": "StrongPassword123!",
+            },
+        )
+        assert blocked.status_code == 429
+
+    def test_refuses_to_start_outside_dev_mode_with_default_jwt_secret(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """App refuses to load settings outside dev/test mode if JWT_SECRET is 'change-me'."""
+        get_settings.cache_clear()
+        try:
+            monkeypatch.setenv("ENVIRONMENT", "production")
+            monkeypatch.setenv("JWT_SECRET", "change-me")
+            with pytest.raises(RuntimeError, match="JWT_SECRET"):
+                get_settings()
+
+            get_settings.cache_clear()
+            monkeypatch.setenv("ENVIRONMENT", "staging")
+            monkeypatch.setenv("JWT_SECRET", "change-me")
+            with pytest.raises(RuntimeError, match="JWT_SECRET"):
+                get_settings()
+        finally:
+            get_settings.cache_clear()
+
+    def test_tokens_passwords_and_api_key_never_appear_in_logs_or_errors(
+        self, caplog: pytest.LogCaptureFixture, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Tokens, plaintext passwords, and LLM_API_KEY must never leak in logs or error bodies."""
+        secret_password = "UltraSecretStudentPassword!99"
+        fake_llm_key = "sk-super-secret-llm-key-do-not-log"
+        monkeypatch.setattr(settings, "llm_api_key", fake_llm_key)
+
+        with caplog.at_level("DEBUG"):
+            reg_res = client.post(
+                "/api/auth/register",
+                json={
+                    "full_name": "طالب الأمان",
+                    "email": "sec@alkafeel.edu.iq",
+                    "password": secret_password,
+                },
+            )
+            assert reg_res.status_code == 201
+            access_tok = reg_res.json()["access_token"]
+            refresh_tok = reg_res.json()["refresh_token"]
+
+            # Trigger 401, 404, and 422 error responses
+            err_401 = client.post(
+                "/api/auth/login",
+                json={"email": "sec@alkafeel.edu.iq", "password": secret_password + "-wrong"},
+            )
+            err_404 = client.get(
+                "/api/conversations/99999",
+                headers={"Authorization": f"Bearer {access_tok}"},
+            )
+            err_422 = client.post("/api/chat", headers={"Authorization": f"Bearer {access_tok}"}, json={})
+
+        assert err_401.status_code == 401
+        assert err_404.status_code == 404
+        assert err_422.status_code == 422
+
+        combined_output = "\n".join(
+            [caplog.text, err_401.text, err_404.text, err_422.text]
+        )
+        assert secret_password not in combined_output
+        assert access_tok not in combined_output
+        assert refresh_tok not in combined_output
+        assert fake_llm_key not in combined_output
 
 
 class TestAuthenticatedChatConversationsAndFeedback:
