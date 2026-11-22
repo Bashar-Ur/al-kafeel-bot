@@ -15,27 +15,27 @@ export function Header() {
   const dark = isDarkTheme(theme);
 
   return (
-    <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between border-b border-slate-200/80 bg-white/85 px-3 backdrop-blur dark:border-slate-800 dark:bg-slate-900/85 sm:px-5">
+    <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between border-b border-neutral-200 bg-white px-3 dark:border-[#262626] dark:bg-[#111111] sm:px-5">
       <div className="flex items-center gap-2">
         <button
           type="button"
           onClick={toggleSidebar}
           aria-label={sidebarOpen ? t('closeSidebar') : t('openSidebar')}
           title={sidebarOpen ? t('closeSidebar') : t('openSidebar')}
-          className="rounded-lg p-2 text-slate-600 transition hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+          className="rounded-lg p-2 text-neutral-600 transition hover:bg-accent-soft hover:text-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent dark:text-[#A3A3A3] dark:hover:text-[#F5F5F5]"
         >
           <IconSidebar className="h-5 w-5" />
         </button>
 
         <div className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-600 text-sm font-bold text-white shadow-sm">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent-strong text-sm font-semibold text-white">
             ك
           </div>
           <div>
-            <h1 className="text-sm font-bold leading-tight text-slate-900 dark:text-slate-100 sm:text-base">
+            <h1 className="text-sm font-semibold leading-tight text-neutral-900 dark:text-[#F5F5F5] sm:text-base">
               {t('appName')}
             </h1>
-            <p className="hidden text-xs text-slate-500 dark:text-slate-400 sm:block">
+            <p className="hidden text-xs text-neutral-600 dark:text-[#A3A3A3] sm:block">
               {t('appTagline')}
             </p>
           </div>
@@ -48,9 +48,9 @@ export function Header() {
           onClick={startNewChat}
           aria-label={t('newChat')}
           title={t('newChat')}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-2.5 py-1.5 text-xs font-medium text-neutral-800 transition hover:border-accent hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent dark:border-[#262626] dark:bg-[#171717] dark:text-[#F5F5F5] dark:hover:border-accent"
         >
-          <IconPlus className="h-4 w-4" />
+          <IconPlus className="h-4 w-4 text-accent-strong dark:text-accent" />
           <span className="hidden sm:inline">{t('newChat')}</span>
         </button>
 
@@ -58,7 +58,7 @@ export function Header() {
           type="button"
           onClick={toggleLang}
           aria-label={t('switchLanguageLabel')}
-          className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+          className="rounded-lg border border-neutral-300 bg-white px-2.5 py-1.5 text-xs font-medium text-neutral-800 transition hover:border-accent hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent dark:border-[#262626] dark:bg-[#171717] dark:text-[#F5F5F5] dark:hover:border-accent"
         >
           {t('switchLanguage')}
         </button>
@@ -68,9 +68,13 @@ export function Header() {
           onClick={toggleTheme}
           aria-label={dark ? t('lightMode') : t('darkMode')}
           title={dark ? t('lightMode') : t('darkMode')}
-          className="rounded-lg p-2 text-slate-600 transition hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+          className="rounded-lg p-2 text-neutral-600 transition hover:bg-accent-soft hover:text-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent dark:text-[#A3A3A3] dark:hover:text-[#F5F5F5]"
         >
-          {dark ? <IconSun className="h-5 w-5 text-amber-400" /> : <IconMoon className="h-5 w-5" />}
+          {dark ? (
+            <IconSun className="h-5 w-5 text-accent" />
+          ) : (
+            <IconMoon className="h-5 w-5 text-neutral-700" />
+          )}
         </button>
       </div>
     </header>

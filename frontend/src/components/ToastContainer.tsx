@@ -17,12 +17,12 @@ export function ToastContainer() {
           item.kind === 'error'
             ? 'border-red-300 bg-red-50 text-red-900 dark:border-red-800 dark:bg-red-950/90 dark:text-red-100'
             : item.kind === 'success'
-              ? 'border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/90 dark:text-emerald-100'
-              : 'border-slate-300 bg-white text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100';
+              ? 'border-green-300 bg-green-50 text-green-900 dark:border-green-800 dark:bg-green-950/90 dark:text-green-100'
+              : 'border-neutral-300 bg-white text-neutral-800 dark:border-[#262626] dark:bg-[#171717] dark:text-[#F5F5F5]';
         return (
           <div
             key={item.id}
-            className={`flex animate-fade-in items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm shadow-lg ${tone}`}
+            className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm ${tone}`}
           >
             <span>{item.message}</span>
             <button

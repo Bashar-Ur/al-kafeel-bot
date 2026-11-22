@@ -1,22 +1,53 @@
+@import '@fontsource/ibm-plex-sans-arabic/400.css';
+@import '@fontsource/ibm-plex-sans-arabic/500.css';
+@import '@fontsource/ibm-plex-sans-arabic/600.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --accent: #3b97d3;
+  --accent-strong: #1f6fa8;
+  --accent-soft: rgba(59, 151, 211, 0.12);
+}
+
 @layer base {
   html {
-    font-family:
-      'IBM Plex Sans Arabic',
-      Cairo,
-      system-ui,
-      -apple-system,
-      Segoe UI,
-      Tahoma,
-      sans-serif;
+    @apply font-sans;
+    font-weight: 400;
+    font-style: normal;
     -webkit-font-smoothing: antialiased;
   }
 
   body {
-    @apply m-0 bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100;
+    @apply m-0 bg-neutral-50 font-normal text-neutral-900 dark:bg-[#000000] dark:text-[#F5F5F5];
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  strong,
+  b {
+    font-weight: 600;
+    font-style: normal;
+  }
+
+  button,
+  input,
+  textarea,
+  select,
+  label {
+    font-weight: 500;
+    font-style: normal;
+  }
+
+  em,
+  i {
+    font-style: normal;
   }
 }
 

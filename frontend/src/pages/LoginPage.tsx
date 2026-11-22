@@ -58,14 +58,14 @@ export function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-dvh flex-col bg-slate-50 px-4 py-6 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <div className="flex min-h-dvh flex-col bg-neutral-50 px-4 py-6 text-neutral-900 dark:bg-[#000000] dark:text-[#F5F5F5]">
       {/* Top Language & Theme Bar */}
       <div className="mx-auto flex w-full max-w-md items-center justify-end gap-2">
         <button
           type="button"
           onClick={toggleLang}
           aria-label={t('switchLanguageLabel')}
-          className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
+          className="rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-xs font-medium text-neutral-800 transition hover:border-accent hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent dark:border-[#262626] dark:bg-[#111111] dark:text-[#F5F5F5]"
         >
           {t('switchLanguage')}
         </button>
@@ -73,19 +73,23 @@ export function LoginPage() {
           type="button"
           onClick={toggleTheme}
           aria-label={dark ? t('lightMode') : t('darkMode')}
-          className="rounded-lg border border-slate-200 bg-white p-2 text-slate-600 transition hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
+          className="rounded-lg border border-neutral-300 bg-white p-2 text-neutral-700 transition hover:border-accent hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent dark:border-[#262626] dark:bg-[#111111] dark:text-[#F5F5F5]"
         >
-          {dark ? <IconSun className="h-4 w-4 text-amber-400" /> : <IconMoon className="h-4 w-4" />}
+          {dark ? (
+            <IconSun className="h-4 w-4 text-accent" />
+          ) : (
+            <IconMoon className="h-4 w-4 text-neutral-700" />
+          )}
         </button>
       </div>
 
-      <div className="mx-auto my-auto w-full max-w-md rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-8">
+      <div className="mx-auto my-auto w-full max-w-md rounded-2xl border border-neutral-200 bg-white p-6 dark:border-[#262626] dark:bg-[#111111] sm:p-8">
         <div className="mb-6 flex flex-col items-center text-center">
-          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-600 text-xl font-bold text-white shadow-sm">
+          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-strong text-xl font-semibold text-white">
             ك
           </div>
-          <h1 className="text-xl font-bold">{t('loginTitle')}</h1>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{t('loginSubtitle')}</p>
+          <h1 className="text-xl font-semibold">{t('loginTitle')}</h1>
+          <p className="mt-1 text-xs text-neutral-600 dark:text-[#A3A3A3]">{t('loginSubtitle')}</p>
         </div>
 
         {error && (
@@ -99,7 +103,7 @@ export function LoginPage() {
 
         <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
           <div>
-            <label htmlFor="login-email" className="mb-1.5 block text-xs font-semibold">
+            <label htmlFor="login-email" className="mb-1.5 block text-xs font-medium">
               {t('email')}
             </label>
             <input
@@ -111,12 +115,12 @@ export function LoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="student@alkafeel.edu.iq"
-              className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              className="focus:ring-accent/30 w-full rounded-xl border border-neutral-300 bg-neutral-50 px-3.5 py-2.5 text-sm font-normal text-neutral-900 focus:border-accent focus:bg-white focus:outline-none focus:ring-2 dark:border-[#262626] dark:bg-[#171717] dark:text-[#F5F5F5] dark:focus:border-accent"
             />
           </div>
 
           <div>
-            <label htmlFor="login-password" className="mb-1.5 block text-xs font-semibold">
+            <label htmlFor="login-password" className="mb-1.5 block text-xs font-medium">
               {t('password')}
             </label>
             <input
@@ -127,38 +131,38 @@ export function LoginPage() {
               autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              className="focus:ring-accent/30 w-full rounded-xl border border-neutral-300 bg-neutral-50 px-3.5 py-2.5 text-sm font-normal text-neutral-900 focus:border-accent focus:bg-white focus:outline-none focus:ring-2 dark:border-[#262626] dark:bg-[#171717] dark:text-[#F5F5F5] dark:focus:border-accent"
             />
           </div>
 
           <button
             type="submit"
             disabled={submitting}
-            className="shadow-xs w-full rounded-xl bg-emerald-600 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-50"
+            className="w-full rounded-xl bg-accent-strong py-2.5 text-sm font-medium text-white transition hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-50"
           >
             {submitting ? t('loading') : t('login')}
           </button>
         </form>
 
-        <div className="my-5 flex items-center gap-3 text-xs text-slate-400">
-          <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
+        <div className="my-5 flex items-center gap-3 text-xs text-neutral-500 dark:text-[#A3A3A3]">
+          <div className="h-px flex-1 bg-neutral-200 dark:bg-[#262626]" />
           <span>{t('or')}</span>
-          <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
+          <div className="h-px flex-1 bg-neutral-200 dark:bg-[#262626]" />
         </div>
 
         <button
           type="button"
           onClick={handleGuest}
-          className="w-full rounded-xl border border-slate-300 bg-slate-50 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+          className="w-full rounded-xl border border-neutral-300 bg-neutral-50 py-2.5 text-sm font-medium text-neutral-800 transition hover:border-accent hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent dark:border-[#262626] dark:bg-[#171717] dark:text-[#F5F5F5]"
         >
           {t('continueAsGuest')}
         </button>
 
-        <p className="mt-5 text-center text-xs text-slate-500 dark:text-slate-400">
+        <p className="mt-5 text-center text-xs text-neutral-600 dark:text-[#A3A3A3]">
           {t('noAccount')}{' '}
           <Link
             to="/register"
-            className="font-semibold text-emerald-600 hover:underline dark:text-emerald-400"
+            className="font-medium text-accent-strong hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent dark:text-accent"
           >
             {t('register')}
           </Link>

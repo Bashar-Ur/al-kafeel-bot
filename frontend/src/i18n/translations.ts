@@ -72,7 +72,6 @@ const ar = {
   answerFailed: 'تعذّر الحصول على إجابة.',
   disclaimer: 'قد يخطئ بوت الكفيل أحياناً. تحقق من المعلومات المهمة لدى قسم التسجيل وشؤون الطلبة.',
   conversationNotFound: 'المحادثة غير موجودة',
-  suggestionsLabel: 'أسئلة مقترحة',
   you: 'أنت',
   bot: 'بوت الكفيل',
   charsLeft: 'حرف متبقٍ',
@@ -155,7 +154,6 @@ const en: Record<TKey, string> = {
   disclaimer:
     'Al-Kafeel Bot can make mistakes. Verify important information with the Registration & Student Affairs office.',
   conversationNotFound: 'Conversation not found',
-  suggestionsLabel: 'Suggested questions',
   you: 'You',
   bot: 'Al-Kafeel Bot',
   charsLeft: 'characters left',
@@ -164,22 +162,3 @@ const en: Record<TKey, string> = {
 };
 
 export const translations: Record<Lang, Record<TKey, string>> = { ar, en };
-
-export const suggestions: Record<Lang, string[]> = {
-  ar: [
-    'شنو شروط القبول؟',
-    'كيف أقسّط الأجور الدراسية؟',
-    'كيف أعترض على درجة الامتحان؟',
-    'كيف أحصل على تأييد طالب؟',
-    'ما إجراءات تأجيل الدراسة؟',
-    'ضاعت هويتي الجامعية، شنو أسوي؟',
-  ],
-  en: [
-    'What are the admission requirements?',
-    'How can I pay tuition in installments?',
-    'How do I appeal an exam grade?',
-    'How do I request a graduation document?',
-    'How do I postpone my studies?',
-    'I lost my university ID card, what should I do?',
-  ],
-};

@@ -42,7 +42,7 @@ export function ChatPage() {
   })();
 
   return (
-    <div className="flex h-dvh w-full overflow-hidden bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <div className="flex h-dvh w-full overflow-hidden bg-neutral-50 text-neutral-900 dark:bg-[#000000] dark:text-[#F5F5F5]">
       <Sidebar />
 
       <div className="flex min-w-0 flex-1 flex-col">
@@ -53,7 +53,7 @@ export function ChatPage() {
         {isGuest && (
           <div
             role="status"
-            className="flex flex-wrap items-center justify-center gap-2 border-b border-amber-200/80 bg-amber-50/90 px-4 py-1.5 text-center text-xs font-medium text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/60 dark:text-amber-200"
+            className="flex flex-wrap items-center justify-center gap-2 border-b border-amber-200 bg-amber-50 px-4 py-1.5 text-center text-xs font-medium text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/60 dark:text-amber-200"
           >
             <span>{t('guestBanner')}</span>
             <Link
@@ -73,7 +73,7 @@ export function ChatPage() {
                 {[1, 2].map((n) => (
                   <div
                     key={n}
-                    className="h-20 animate-pulse rounded-2xl bg-slate-200/70 dark:bg-slate-800"
+                    className="h-20 animate-pulse rounded-2xl bg-neutral-200 dark:bg-[#171717]"
                   />
                 ))}
               </div>
