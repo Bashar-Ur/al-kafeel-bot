@@ -33,3 +33,4 @@ frontend/.vite/
 Thumbs.db
 .idea/
 .vscode/
+data/backups/
