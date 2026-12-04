@@ -20,4 +20,5 @@ class UTF8JSONResponse(JSONResponse):
             ensure_ascii=False,
             allow_nan=False,
             separators=(",", ":"),
+            default=str,
         ).encode("utf-8")

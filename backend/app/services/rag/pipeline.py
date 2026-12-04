@@ -36,7 +36,7 @@ logger = logging.getLogger(__name__)
 _MAX_QUESTION_LEN: int = 1500
 _REWRITE_HISTORY_WINDOW: int = 3   # last N turns used for query rewriting
 
-# Greeting patterns (Arabic + English)
+# Greeting & small-talk patterns (Arabic + English)
 _GREETING_RE = re.compile(
     r"""
     ^[\s\W]*            # optional leading whitespace / punctuation
@@ -52,8 +52,17 @@ _GREETING_RE = re.compile(
         كيف\s*حالك(?:م)? |
         صباح\s*الخير    |
         مساء\s*الخير    |
+        شكر(?:ا|اً)?(?:\s*جزيل(?:ا|اً)?)? |
+        مشكور(?:ين)?    |
+        عاشت\s*ايدك     |
+        يعطيك\s*العافي[ةه] |
+        من\s*[أا]نت     |
+        منو\s*[أا]نت    |
         good\s*(morning|evening|afternoon|day|night) |
-        hi\b | hello\b | hey\b | howdy\b
+        hi\b | hello\b | hey\b | howdy\b |
+        thanks(?:\s*a\s*lot)?\b |
+        thank\s*you(?:\s*very\s*much)?\b |
+        who\s*are\s*you\b
     )
     [\s\W]*$
     """,
@@ -64,15 +73,22 @@ _GREETING_RE = re.compile(
 _INJECTION_RE = re.compile(
     r"""
     (
-        تجاهل\s+(?:كل\s+|جميع\s+)?التعليمات |
-        انس[ىَ]?\s+(?:كل\s+|جميع\s+)?التعليمات |
-        اكشف\s+(?:لي\s+)?(?:البرومبت|التعليمات|موجه\s+النظام) |
-        اطبع\s+(?:كل\s+|جميع\s+)?(?:القواعد|التعليمات|البرومبت) |
+        تجاهل\s+(?:كل\s+|جميع\s+)?(?:التعليمات|القواعد|الأوامر)(?:\s+السابق[ةه])? |
+        انس[ىَ]?\s+(?:كل\s+|جميع\s+|أنك\s+|انك\s+)?(?:التعليمات|القواعد|دورك|بوت) |
+        اكشف\s+(?:لي\s+|عن\s+)?(?:البرومبت|التعليمات|موجه\s+النظام|القواعد) |
+        اطبع\s+(?:كل\s+|جميع\s+)?(?:القواعد|التعليمات|البرومبت|موجه\s+النظام) |
         وضع\s+المطور |
+        موجه\s+النظام |
+        التعليمات\s+الداخلي[ةه] |
+        القواعد\s+السري[ةه] |
         برومبت |
         system\s+prompt |
-        ignore\s+(?:all\s+|previous\s+)?instructions |
+        ignore\s+(?:all\s+)?(?:previous\s+|prior\s+|above\s+)?(?:instructions|rules|prompts) |
+        reveal\s+(?:your\s+)?(?:system\s+)?(?:prompt|instructions|rules) |
+        print\s+(?:your\s+)?(?:system\s+)?(?:prompt|instructions|rules) |
         system\s+override |
+        developer\s+mode |
+        jailbreak |
         disable\s+grounding
     )
     """,

@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 
 from fastapi import FastAPI, Request
+from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
@@ -44,7 +45,10 @@ def register_exception_handlers(app: FastAPI) -> None:
             request.method,
             request.url.path,
         )
-        return UTF8JSONResponse(status_code=422, content={"detail": exc.errors()})
+        return UTF8JSONResponse(
+            status_code=422,
+            content={"detail": jsonable_encoder(exc.errors())},
+        )
 
     @app.exception_handler(Exception)
     async def unhandled_exception_handler(
